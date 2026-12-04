@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Archivos</title>
+  <link rel="stylesheet" href="styless.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-izquierda">
+      <img src="mi.png" alt="Logo" class="logo">
+      <h1>Gestión de Archivos</h1>
+    </div>
+    <div>
+      <button id="btn-volver" style="background: #3949ab; color: white; margin-right: 1rem;">Volver al Panel</button>
+      <button id="btn-logout" style="background: #e53935; color: white;">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="contenedor" style="display: block; max-width: 900px; margin: 2rem auto;">
+    
+    <section class="panel-tabla" style="margin-bottom: 2rem;">
+      <h2>Subir nuevo archivo</h2>
+      <form id="form-subir" style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
+        <input type="file" id="input-archivo" required style="padding: 0.5rem; border: 1px solid #ccc; border-radius: 8px;">
+        <button type="submit" id="btn-subir">Subir Archivo</button>
+      </form>
+      <p id="mensaje-subida" style="margin-top: 1rem; font-weight: bold;"></p>
+    </section>
+
+    <section class="panel-tabla">
+      <div class="barra-tabla">
+        <h2>Archivos Disponibles</h2>
+        <button id="btn-actualizar">Actualizar Lista</button>
+      </div>
+
+      <table class="tabla-alumnos" style="margin-top: 1rem;">
+        <thead>
+          <tr>
+            <th>Nombre Original</th>
+            <th>Tamaño</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-archivos-body">
+          <tr><td colspan="4" style="text-align: center;">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('tabla-archivos-body');
+      const mensaje = document.getElementById('mensaje-subida');
+
+      document.getElementById('btn-volver').onclick = () => window.location.href = '/panel.html';
+      
+      document.getElementById('btn-logout').onclick = async () => {
+        await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+        window.location.href = '/index.html';
+      };
+
+      async function cargarArchivos() {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Cargando...</td></tr>';
+        try {
+          const res = await fetch('/api/archivos', { credentials: 'include' });
+          if (!res.ok) throw new Error('Error al cargar');
+          const archivos = await res.json();
+          
+          tbody.innerHTML = '';
+          if (archivos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No hay archivos subidos</td></tr>';
+            return;
+          }
+
+          archivos.forEach(a => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td style="padding: 0.5rem;">${a.nombre}</td>
+              <td style="padding: 0.5rem;">${(a.tamano / 1024).toFixed(1)} KB</td>
+              <td style="padding: 0.5rem;">${a.fecha}</td>
+              <td style="padding: 0.5rem;">
+                <a href="/archivo/${a.id}" download style="background: #3949ab; color: white; padding: 0.4rem 0.8rem; border-radius: 4px; text-decoration: none; font-size: 0.9rem;">Descargar</a>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } catch (error) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">Error al cargar los archivos</td></tr>';
+        }
+      }
+
+      document.getElementById('form-subir').onsubmit = async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('input-archivo');
+        if (!fileInput.files[0]) return;
+
+        const formData = new FormData();
+        formData.append('archivo', fileInput.files[0]);
+
+        mensaje.textContent = 'Subiendo archivo...';
+        mensaje.style.color = '#3949ab';
+
+        try {
+          const res = await fetch('/api/subir', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+          });
+
+          if (res.ok) {
+            mensaje.textContent = '¡Archivo subido correctamente!';
+            mensaje.style.color = '#2e7d32';
+            fileInput.value = '';
+            await cargarArchivos();
+          } else {
+            const err = await res.text();
+            mensaje.textContent = `Error: ${err}`;
+            mensaje.style.color = '#c62828';
+          }
+        } catch (err) {
+          mensaje.textContent = 'Error de red al subir el archivo.';
+          mensaje.style.color = '#c62828';
+        }
+      };
+
+      document.getElementById('btn-actualizar').onclick = cargarArchivos;
+      cargarArchivos();
+    });
+  </script>
+</body>
+</html>

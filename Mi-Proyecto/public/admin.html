@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrativo</title>
+  <link rel="stylesheet" href="styless.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-izquierda">
+      <img src="mi.png" alt="Logo" class="logo">
+      <h1>Panel de Usuarios</h1>
+    </div>
+    <div>
+      <span id="admin-nombre" style="color: white; margin-right: 1rem; font-weight: 600;"></span>
+      <button id="btn-logout" style="background: #e53935; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600;">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="contenedor" style="display: block; max-width: 1000px; margin: 2rem auto;">
+    <div class="panel-tabla">
+      
+      <div class="barra-tabla">
+        <input type="text" id="busqueda" placeholder="Buscar por nombre, usuario o rol...">
+        <button id="btn-nuevo">Nuevo Usuario</button>
+      </div>
+
+      <div id="alerta" style="display: none; margin-bottom: 1rem;"></div>
+
+      <table class="tabla-alumnos">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-usuarios-body"></tbody>
+      </table>
+
+      <form id="form-usuario" hidden style="margin-top: 2rem; background: #f4f6f9; padding: 1.5rem; border-radius: 12px; border: 1px solid #ddd;">
+        <h3 id="form-titulo" style="margin-bottom: 1rem; color: #1a237e;">Nuevo usuario</h3>
+        
+        <div class="campo">
+          <label>Nombre completo:</label>
+          <input type="text" id="form-nombre">
+        </div>
+        
+        <div class="campo">
+          <label>Nombre de usuario:</label>
+          <input type="text" id="form-username">
+        </div>
+        
+        <div class="campo">
+          <label>Contraseña:</label>
+          <input type="password" id="form-contrasena">
+        </div>
+        
+        <div class="campo">
+          <label>Rol:</label>
+          <select id="form-rol">
+            <option value="alumno">Alumno</option>
+            <option value="maestro">Maestro</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        
+        <div class="acciones-formulario" style="margin-top: 1rem;">
+          <button type="button" id="btn-guardar">Guardar</button>
+          <button type="button" id="btn-cancelar" style="background: #666;">Cancelar</button>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+build/
+*.o
+*.exe
+servidor
+servidor.exe
+data/uploads/
+data/cuentas.txt
+.vscode/
+.DS_Store
