@@ -224,4 +224,4 @@ Este proyecto fue refactorizado (Actividad 42) para eliminar el "God Object" y s
 
 📄 Licencia
 
-Este proyecto es de uso académico y educativo. Libre para ser estudiado y modificado.
+Este proyecto es de uso académico y educativo. Libre para ser estudiado y modificado.Prueba de PR
